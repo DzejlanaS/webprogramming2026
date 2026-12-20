@@ -8,7 +8,7 @@ Petly is a pet shop e-commerce web application developed for the IT 2001 Web Pro
 
 The idea is to create a platform where customers can browse and purchase pet products such as food, toys, accessories, grooming supplies, and health products. Users can add products to their cart, place orders, and choose delivery within Bosnia and Herzegovina. Payment is handled through cash on delivery.
 
-There is also a Shop Admin role responsible for managing products, categories, and customer orders. Admins can also select which products will be displayed as featured products on the homepage.
+There is also a Shop Admin role responsible for managing products, categories, customer orders, users, and contact messages. Admins can also select which products will be displayed as featured products on the homepage.
 
 ## Technologies
 
@@ -16,8 +16,9 @@ The project uses the following technologies:
 
 - Backend: PHP with the FlightPHP framework
 - Database: MySQL with PDO for database operations
-- Frontend: HTML, CSS, and vanilla JavaScript
-- UI: Bootstrap 5 and Bootstrap Icons, loaded through CDN
+- Authentication: JWT tokens with firebase/php-jwt 7
+- Frontend: HTML, CSS, and JavaScript with jQuery
+- UI: Bootstrap 5, Bootstrap Icons, DataTables, toastr, and BlockUI, loaded through CDN
 
 The frontend does not use React, Vue, or any other JavaScript framework.
 
@@ -25,7 +26,7 @@ The project should stay within these technologies. Do not introduce additional l
 
 ## Project Architecture
 
-The backend follows a three-layer architecture consisting of Routes, Services, and DAO.
+The backend follows a three-layer architecture consisting of Routes, Services, and DAO. Middleware runs before the routes.
 
 ### 1. Routes
 
@@ -37,9 +38,9 @@ Each route should call exactly one service method.
 
 Routes should not contain SQL queries or business logic.
 
-There is one route file per resource (`UserRoutes.php`, `CategoryRoutes.php`, `ProductRoutes.php`, `OrderRoutes.php`, `OrderItemRoutes.php`, `ContactRoutes.php`, `BreedFactRoutes.php`). Routes use plural nouns and `@id:[0-9]+` for ids, read the body with `Flight::request()->data->getData()` and query parameters with `Flight::request()->query`, cast the id with `(int)`, and answer with `Flight::json()`. When a service returns `null` (or `false` from `delete()`), the route answers 404. `POST` answers 201.
+There is one route file per resource (`AuthRoutes.php`, `DashboardRoutes.php`, `UserRoutes.php`, `CategoryRoutes.php`, `ProductRoutes.php`, `OrderRoutes.php`, `OrderItemRoutes.php`, `ContactRoutes.php`, `BreedFactRoutes.php`). Routes use plural nouns and `@id:[0-9]+` for ids, read the body with `Flight::request()->data->getData()` and query parameters with `Flight::request()->query`, cast the id with `(int)`, and answer with `Flight::json()`. When a service returns `null` (or `false` from `delete()`), the route answers 404. `POST` answers 201.
 
-`backend/index.php` is the front controller: it loads `vendor/autoload.php`, registers every service with `Flight::register('productService', 'ProductService')`, loads the route files and maps one error handler (`Flight::map('error')`) plus JSON answers for unknown routes (404) and wrong methods (405). `backend/.htaccess` sends every request that is not a real file or folder to `index.php`.
+`backend/index.php` is the front controller: it loads `vendor/autoload.php`, registers every service with `Flight::register('productService', 'ProductService')`, registers the error and request log middleware, and loads the route files. `backend/.htaccess` sends every request that is not a real file or folder to `index.php` and passes the `Authorization` header on to PHP.
 
 ### 2. Services
 
@@ -49,13 +50,24 @@ Services handle the main application logic. This includes validating user input,
 
 Services should not contain SQL queries or directly handle HTTP requests and responses.
 
-Services report problems with exceptions and never know about HTTP. Invalid or missing input throws `InvalidArgumentException` (answered with 400), a broken business rule throws `DomainException` (409), a failing external API throws `ExternalApiException` (503), and a missing object is returned as `null` (the route answers 404). The error handler in `index.php` turns these into JSON answers with `Flight::jsonHalt()`; anything else becomes a 500 with a general message, and the real error goes to `backend/logs/error.log`.
+Services report problems with exceptions and never know about HTTP. Invalid or missing input throws `InvalidArgumentException` (answered with 400), a broken business rule throws `DomainException` (409), a failing external API throws `ExternalApiException` (503), a failed login or a deleted account throws `UnauthorizedException` (401), and a missing object is returned as `null` (the route answers 404). `ErrorMiddleware` turns these into JSON answers with `Flight::jsonHalt()`; anything else becomes a 500 with a general message, and the real error goes to `backend/logs/error.log`.
 
-Services build a new allow-listed array before calling the DAO and never pass the request body on. Prices, totals, the order status on creation and the payment method always come from the server, never from the client.
+Services build a new allow-listed array before calling the DAO and never pass the request body on. Prices, totals, the order status on creation and the payment method always come from the server, never from the client. The id and role of the logged-in user always come from the token (`Flight::get('user')`), never from the request body. An order of another customer is answered like a missing one (404).
 
 Every entity service extends `BaseService`, which holds `getAll()`, `getById()`, `delete()` and small validation helpers (`requiredText()`, `optionalText()`, `requiredEmail()`, `toInt()`). A service that needs several tables receives the extra DAOs through its constructor with default values (dependency injection), for example `OrderService` uses `OrderDao`, `OrderItemDao`, `ProductDao` and `UserDao`. `BreedFactService` calls TheDogAPI and TheCatAPI with cURL and a timeout.
 
-### 3. DAO
+### 3. Middleware
+
+Location: `backend/middleware/`
+
+- `AuthMiddleware` verifies the JWT token, stores the user with `Flight::set('user', ...)`, and throws `UnauthorizedException` (401) when the token is missing, invalid, or expired. With `new AuthMiddleware(required: false)` the token is optional, which is used for public routes.
+- `RoleMiddleware` takes the allowed roles and throws `ForbiddenException` (403) for any other role.
+- `RequestLogMiddleware` is registered with `Flight::before('start', ...)` and writes one line per request.
+- `ErrorMiddleware` is registered with `Flight::map('error', ...)`, `notFound`, and `methodNotFound`.
+
+Never check tokens or roles inside a route. Put the route into a `Flight::group('', function () { ... }, [...])` with the right middleware, or use `->addMiddleware(...)` for a single route. Every new route needs a decision about who may call it. Use the constants from `backend/utils/Roles.php` instead of writing role names as strings.
+
+### 4. DAO
 
 Location: `backend/dao/`
 
@@ -77,15 +89,15 @@ The database is MySQL and is named `Petly`. The schema and the sample data live 
 
 Tables: `users`, `categories`, `products`, `orders`, `order_items`, `contacts`. Every table has an `id INT AUTO_INCREMENT` primary key, and foreign keys are named after the table they point to (`user_id`, `category_id`, `order_id`, `product_id`).
 
-Prices are stored as `DECIMAL`, never as `FLOAT`. Passwords are stored only as hashes (`password_hash`). `products.pet_type` (`dog`, `cat` or `both`) says which animal a product is for and decides which breed facts the product detail page shows.
+Prices are stored as `DECIMAL`, never as `FLOAT`. Passwords are stored only as hashes (`password_hash`) and the hash is never returned by the API. The address columns of `users` are optional and fill the checkout form. `categories.icon` is the name of a Bootstrap icon. `products.pet_type` (`dog`, `cat` or `both`) says which animal a product is for and decides which breed facts the product detail page shows.
 
 ## API Documentation
 
-The API is documented with OpenAPI using swagger-php 6 and PHP 8 attributes (`use OpenApi\Attributes as OA;`). `backend/public/v1/docs/doc_setup.php` holds the API info, the server URL and the reusable schemas (an input schema and an output schema per entity, plus `Error` and `Message`). Every route file has a matching class in `paths/` with one empty method per endpoint that only carries the attribute. Whenever a route is added or changed, change its attribute in the same commit and check Swagger UI at `backend/public/v1/docs/`. Paths use `{id}` (OpenAPI), not `@id` (FlightPHP).
+The API is documented with OpenAPI using swagger-php 6 and PHP 8 attributes (`use OpenApi\Attributes as OA;`). `backend/public/v1/docs/doc_setup.php` holds the API info, the server URL and the reusable schemas (an input schema and an output schema per entity, plus `Error` and `Message`). Every route file has a matching class in `paths/` with one empty method per endpoint that only carries the attribute. The `bearerAuth` security scheme applies to every endpoint, public endpoints have `security: []`, and protected endpoints document 401 (and 403 for admin routes). Whenever a route is added or changed, change its attribute in the same commit and check Swagger UI at `backend/public/v1/docs/`. Paths use `{id}` (OpenAPI), not `@id` (FlightPHP).
 
 ## Logging
 
-`backend/utils/Logger.php` writes `backend/logs/info.log` and `backend/logs/error.log` with lines like `[2026-12-01 14:05:12] INFO ...`. Unhandled exceptions and external API failures go to the error log, successful external API calls to the info log. Never log passwords, tokens or API keys.
+`backend/utils/Logger.php` writes `backend/logs/info.log` and `backend/logs/error.log` with lines like `[2026-12-01 14:05:12] INFO GET /orders 200 user=2 role=customer 6ms`. The info log has every request, logins, registrations, and successful external API calls. The error log has failed logins, rejected requests (401 and 403), unhandled exceptions, database errors, and external API failures. Never log passwords, tokens or API keys.
 
 ## Configuration
 
@@ -93,13 +105,13 @@ Database credentials, JWT secrets, and other sensitive configuration values shou
 
 `backend/config/config.php`
 
-This file must never be committed to Git. Besides the database settings it holds the TheDogAPI and TheCatAPI URLs and keys and the external API timeout.
+This file must never be committed to Git. Besides the database settings it holds the JWT secret and the token lifetime, and the TheDogAPI and TheCatAPI URLs and keys and the external API timeout.
 
 Instead, keep a `backend/config/config.example.php` file in the repository to show which configuration values are required.
 
 ## Frontend Structure
 
-The frontend is built as a single-page application using plain HTML, CSS, and JavaScript.
+The frontend is built as a single-page application using HTML, CSS, and JavaScript with jQuery.
 
 Navigation is handled through a hash-based router, using URLs such as:
 
@@ -107,11 +119,26 @@ Navigation is handled through a hash-based router, using URLs such as:
 - `#/shop`
 - `#/product/1`
 - `#/cart`
+- `#/order-confirmation/4`
 - `#/admin`
 
 Pages should load dynamically without refreshing the entire application.
 
-Each page has its own HTML fragment inside `frontend/views/`. These fragments are loaded using JavaScript `fetch()`.
+Each page has its own HTML fragment inside `frontend/views/`. These fragments are loaded by the router in `js/app.js` using JavaScript `fetch()`.
+
+The JavaScript is split into layers:
+
+- `views/*.html` contain only HTML. No `<script>`, no `onclick`, no data.
+- `js/controllers/*-controller.js` handle events and the DOM, and ask services for data. There is one controller per view with an `init()` method, registered in `CONTROLLERS` in `js/app.js`. The admin view has one more controller per tab.
+- `js/services/*-service.js` are the only files that call the backend. Every function is one `RestClient` call with `onSuccess` and `onError`. Services know URLs, not the DOM.
+- `js/rest-client.js` is the only file that calls `$.ajax`. It adds the token, blocks the page during POST, PUT, and DELETE, sends the user to the login page on 401, and shows a message on 403.
+- `js/auth.js` stores and reads the token, `js/cart.js` stores product ids and quantities separately for every account, `js/utils.js` has shared helpers.
+
+Nothing that exists in the database may be written into the HTML or JavaScript. Lists, selects, prices, and numbers always come from the API.
+
+Values from the API must be inserted with `.text()` or `Utils.escape()`, never as raw HTML.
+
+Use the classes `admin-only`, `customer-only`, `user-only`, and `guest-only` to show something only to some users. This is only for the layout, the backend must check the permission too.
 
 Because of this, the application needs to run through a local web server such as XAMPP with Apache. Opening `index.html` directly in the browser will not work correctly. Without XAMPP, run `php -S localhost:8000 server.php` in the project folder: `server.php` serves real files and sends other `/backend/...` requests to `backend/index.php`, like `.htaccess` does on Apache.
 
@@ -135,10 +162,11 @@ JavaScript functionality should be organized into separate files based on the fe
     │   ├── composer.lock
     │   ├── vendor/              (Composer, not in Git)
     │   ├── routes/              (one *Routes.php file per resource)
-    │   ├── services/            (BaseService + one service per entity, BreedFactService, ExternalApiException)
+    │   ├── services/            (BaseService + one service per entity, AuthService, DashboardService, BreedFactService, exceptions)
     │   ├── public/v1/docs/      (Swagger UI, swagger.php, doc_setup.php, paths/*Paths.php)
     │   ├── utils/
-    │   │   └── Logger.php
+    │   │   ├── Logger.php
+    │   │   └── Roles.php
     │   ├── dao/
     │   │   ├── BaseDao.php
     │   │   ├── UserDao.php
@@ -149,7 +177,7 @@ JavaScript functionality should be organized into separate files based on the fe
     │   │   └── ContactDao.php
     │   ├── database/
     │   │   └── petly.sql
-    │   ├── middleware/
+    │   ├── middleware/          (Auth, Role, RequestLog, Error)
     │   ├── config/
     │   │   ├── config.example.php
     │   │   └── config.php
@@ -159,12 +187,14 @@ JavaScript functionality should be organized into separate files based on the fe
         ├── css/
         │   └── style.css
         ├── js/
-        │   ├── products-data.js
-        │   ├── main.js
-        │   ├── shop.js
+        │   ├── config.js
+        │   ├── auth.js
+        │   ├── rest-client.js
+        │   ├── utils.js
         │   ├── cart.js
-        │   ├── home.js
-        │   └── admin.js
+        │   ├── services/        (one *-service.js per API resource)
+        │   ├── controllers/     (one *-controller.js per view and admin tab)
+        │   └── app.js
         ├── views/
         └── assets/
 
@@ -192,10 +222,10 @@ To keep the code consistent, follow these naming conventions throughout the proj
 
 ### JavaScript and HTML
 
-- JavaScript files and HTML view files use kebab-case, such as `product-detail.html` and `products-data.js`.
+- JavaScript files and HTML view files use kebab-case, such as `product-detail.html` and `product-detail-controller.js`.
 - JavaScript variables and functions use camelCase.
-- Frontend modules should be attached to `window`, for example `window.Cart`, `window.Shop`, `window.Admin`, and `window.Home`.
-- Do not introduce ES modules, since the project uses regular JavaScript script files.
+- Every file defines one global object with the name of the file, for example `const ProductService = { ... }` and `const ShopController = { ... }`.
+- Do not introduce ES modules, since the project uses regular JavaScript script files. A new file needs a script tag in `index.html`, after the files it uses.
 
 ### CSS
 

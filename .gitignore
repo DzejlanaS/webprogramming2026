@@ -14,3 +14,6 @@ backend/logs/*
 .fseventsd
 .TemporaryItems
 .DocumentRevisions-V100
+
+local/
+package.json

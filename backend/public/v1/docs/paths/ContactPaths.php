@@ -17,6 +17,8 @@ class ContactPaths
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Contact'))
             ),
             new OA\Response(response: 400, description: 'Invalid user_id', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
@@ -31,6 +33,8 @@ class ContactPaths
         ],
         responses: [
             new OA\Response(response: 200, description: 'The contact message', content: new OA\JsonContent(ref: '#/components/schemas/Contact')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Contact message not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
@@ -39,11 +43,12 @@ class ContactPaths
     #[OA\Post(
         path: '/contacts',
         tags: ['contacts'],
-        summary: 'Send a contact message',
+        security: [],
+        summary: 'Send a contact message (works without login, a logged-in user is saved with the message)',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ContactInput')),
         responses: [
             new OA\Response(response: 201, description: 'Created contact message', content: new OA\JsonContent(ref: '#/components/schemas/Contact')),
-            new OA\Response(response: 400, description: 'Invalid data or unknown user', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 400, description: 'Invalid data', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
     public function postContact() {}
@@ -55,10 +60,12 @@ class ContactPaths
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer')),
         ],
-        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ContactInput')),
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/ContactUpdateInput')),
         responses: [
             new OA\Response(response: 200, description: 'Updated contact message', content: new OA\JsonContent(ref: '#/components/schemas/Contact')),
             new OA\Response(response: 400, description: 'Invalid data or unknown user', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Contact message not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
@@ -73,6 +80,8 @@ class ContactPaths
         ],
         responses: [
             new OA\Response(response: 200, description: 'Contact message deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Contact message not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]

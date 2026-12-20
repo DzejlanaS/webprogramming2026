@@ -6,6 +6,7 @@ class BreedFactPaths
     #[OA\Get(
         path: '/products/{id}/breed-facts',
         tags: ['breed-facts'],
+        security: [],
         summary: 'Random breed facts for the animal a product is made for (TheDogAPI for dogs, TheCatAPI for cats, both for products made for both)',
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer')),

@@ -10,13 +10,18 @@ CREATE TABLE users (
     email VARCHAR(100) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('customer', 'admin') NOT NULL DEFAULT 'customer',
+    phone VARCHAR(30),
+    street VARCHAR(150),
+    city VARCHAR(50),
+    postal_code VARCHAR(10),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE categories (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE,
-    description VARCHAR(255)
+    description VARCHAR(255),
+    icon VARCHAR(50) NOT NULL DEFAULT 'bi-tag'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE products (
@@ -75,17 +80,17 @@ CREATE TABLE contacts (
         ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO users (first_name, last_name, email, password_hash, role) VALUES
-('Petly', 'Admin', 'admin@petly.ba', '$2y$12$EPUtt.B2T38l/o.A58TQKuRmf1D7zwhtQKge0zH.HMsamE4iQd.fy', 'admin'),
-('Amina', 'Karić', 'amina.karic@example.com', '$2y$12$JnpPYEmgoZdABwjkBCfTFuwWJrVnlbjvcHJA9QgJTcrFpAbAqeu1S', 'customer'),
-('Emir', 'Kovač', 'emir.kovac@example.com', '$2y$12$JnpPYEmgoZdABwjkBCfTFuwWJrVnlbjvcHJA9QgJTcrFpAbAqeu1S', 'customer');
+INSERT INTO users (first_name, last_name, email, password_hash, role, phone, street, city, postal_code) VALUES
+('Petly', 'Admin', 'admin@petly.ba', '$2y$12$EPUtt.B2T38l/o.A58TQKuRmf1D7zwhtQKge0zH.HMsamE4iQd.fy', 'admin', NULL, NULL, NULL, NULL),
+('Amina', 'Karić', 'amina.karic@example.com', '$2y$12$JnpPYEmgoZdABwjkBCfTFuwWJrVnlbjvcHJA9QgJTcrFpAbAqeu1S', 'customer', '+387 61 234 567', 'Zmaja od Bosne 12', 'Sarajevo', '71000'),
+('Emir', 'Kovač', 'emir.kovac@example.com', '$2y$12$JnpPYEmgoZdABwjkBCfTFuwWJrVnlbjvcHJA9QgJTcrFpAbAqeu1S', 'customer', '+387 62 345 678', 'Maršala Tita 45', 'Mostar', '88000');
 
-INSERT INTO categories (name, description) VALUES
-('Food', 'Dry and wet food for dogs and cats'),
-('Toys', 'Chew toys, teasers and other toys for play'),
-('Accessories', 'Leashes, beds, collars and everyday gear'),
-('Grooming', 'Shampoos, brushes and coat care'),
-('Health', 'Vitamins and supplements for healthy pets');
+INSERT INTO categories (name, description, icon) VALUES
+('Food', 'Dry and wet food for dogs and cats', 'bi-basket2-fill'),
+('Toys', 'Chew toys, teasers and other toys for play', 'bi-puzzle'),
+('Accessories', 'Leashes, beds, collars and everyday gear', 'bi-bag-fill'),
+('Grooming', 'Shampoos, brushes and coat care', 'bi-droplet-fill'),
+('Health', 'Vitamins and supplements for healthy pets', 'bi-heart-pulse-fill');
 
 INSERT INTO products (category_id, name, description, price, stock_quantity, image_url, is_featured, pet_type) VALUES
 (1, 'Premium Dog Food 3kg', 'Grain-free, chicken & rice recipe for adult dogs.', 24.90, 24, 'https://images.unsplash.com/photo-1714068691210-073dc52c6c1d', 1, 'dog'),

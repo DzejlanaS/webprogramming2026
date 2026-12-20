@@ -34,6 +34,30 @@ class OrderDao extends BaseDao
         return $stmt->fetch() ?: null;
     }
 
+    public function getSummary(): array
+    {
+        $stmt = $this->connection->query(
+            "SELECT COUNT(*) AS orders,
+                    COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending_orders,
+                    COALESCE(SUM(CASE WHEN status = 'delivered' THEN total_amount END), 0) AS delivered_amount
+             FROM orders"
+        );
+        return $stmt->fetch();
+    }
+
+    public function getSummaryByUserId(int $userId): array
+    {
+        $stmt = $this->connection->prepare(
+            "SELECT COUNT(*) AS orders,
+                    COUNT(CASE WHEN status = 'pending' THEN 1 END) AS pending_orders,
+                    COALESCE(SUM(CASE WHEN status = 'delivered' THEN total_amount END), 0) AS delivered_amount
+             FROM orders
+             WHERE user_id = :user_id"
+        );
+        $stmt->execute(['user_id' => $userId]);
+        return $stmt->fetch();
+    }
+
     public function createOrder(array $order, array $items): int
     {
         try {

@@ -7,4 +7,4 @@ Flight::route('GET /products/@id:[0-9]+/breed-facts', function ($id) {
         return;
     }
     Flight::json($facts);
-});
+})->addMiddleware(new AuthMiddleware(required: false));

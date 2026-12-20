@@ -1,9 +1,11 @@
 <?php
 require_once __DIR__ . '/BaseService.php';
+require_once __DIR__ . '/UnauthorizedException.php';
 require_once __DIR__ . '/../dao/OrderDao.php';
 require_once __DIR__ . '/../dao/OrderItemDao.php';
 require_once __DIR__ . '/../dao/ProductDao.php';
 require_once __DIR__ . '/../dao/UserDao.php';
+require_once __DIR__ . '/../utils/Roles.php';
 
 class OrderService extends BaseService
 {
@@ -24,9 +26,12 @@ class OrderService extends BaseService
         parent::__construct($orderDao);
     }
 
-    public function getAll(): array
+    public function getAllForUser(array $user): array
     {
-        return $this->dao->getLatest();
+        if ($user['role'] === Roles::ADMIN) {
+            return $this->dao->getLatest();
+        }
+        return $this->dao->getByUserId($user['id']);
     }
 
     public function getById(int $id): ?array
@@ -39,6 +44,18 @@ class OrderService extends BaseService
         return $order;
     }
 
+    public function getByIdForUser(int $id, array $user): ?array
+    {
+        $order = $this->getById($id);
+        if ($order === null) {
+            return null;
+        }
+        if ($user['role'] !== Roles::ADMIN && $order['user_id'] !== $user['id']) {
+            return null;
+        }
+        return $order;
+    }
+
     public function getByUserId(int $userId): ?array
     {
         if ($userId <= 0 || $this->userDao->getById($userId) === null) {
@@ -47,11 +64,10 @@ class OrderService extends BaseService
         return $this->dao->getByUserId($userId);
     }
 
-    public function placeOrder(array $data): array
+    public function placeOrder(int $userId, array $data): array
     {
-        $userId = $this->toInt($data['user_id'] ?? null);
-        if ($userId === null || $userId <= 0 || $this->userDao->getById($userId) === null) {
-            throw new InvalidArgumentException('user_id is required and must belong to an existing user');
+        if ($this->userDao->getById($userId) === null) {
+            throw new UnauthorizedException('This account no longer exists');
         }
 
         $delivery = $this->validateDelivery($data);
@@ -120,6 +136,18 @@ class OrderService extends BaseService
         return $this->getById($id);
     }
 
+    public function cancel(int $id, array $user): ?array
+    {
+        $order = $this->getByIdForUser($id, $user);
+        if ($order === null) {
+            return null;
+        }
+        if ($order['status'] !== 'pending') {
+            throw new DomainException('Only a pending order can be cancelled');
+        }
+        return $this->update($id, ['status' => 'cancelled']);
+    }
+
     public function delete(int $id): bool
     {
         $order = parent::getById($id);
@@ -134,23 +162,13 @@ class OrderService extends BaseService
 
     private function validateDelivery(array $data): array
     {
-        $phone = $this->requiredText($data, 'phone', 'Phone', 6, 20);
-        if (!preg_match('/^[0-9+()\s-]{6,20}$/', $phone)) {
-            throw new InvalidArgumentException('Phone may only contain digits, spaces and + ( ) -');
-        }
-
-        $postalCode = $this->requiredText($data, 'postal_code', 'Postal code', 4, 6);
-        if (!preg_match('/^[0-9]{4,6}$/', $postalCode)) {
-            throw new InvalidArgumentException('Postal code must have 4 to 6 digits');
-        }
-
         return [
             'full_name'   => $this->requiredText($data, 'full_name', 'Full name', 2, 100),
-            'phone'       => $phone,
+            'phone'       => $this->validatePhone($this->requiredText($data, 'phone', 'Phone', 6, 20)),
             'email'       => $this->requiredEmail($data),
             'street'      => $this->requiredText($data, 'street', 'Street', 3, 150),
             'city'        => $this->requiredText($data, 'city', 'City', 2, 50),
-            'postal_code' => $postalCode,
+            'postal_code' => $this->validatePostalCode($this->requiredText($data, 'postal_code', 'Postal code', 4, 6)),
             'notes'       => $this->optionalText($data, 'notes', 'Notes', 255),
         ];
     }

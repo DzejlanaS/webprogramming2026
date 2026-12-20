@@ -12,6 +12,15 @@ class Logger
         self::write('error.log', 'ERROR', $message);
     }
 
+    public static function describeRequest(int $status): string
+    {
+        $request = Flight::request();
+        $user = Flight::get('user');
+        return $request->method . ' ' . $request->url . ' ' . $status
+            . ' user=' . ($user['id'] ?? 'guest')
+            . ' role=' . ($user['role'] ?? 'guest');
+    }
+
     private static function write(string $file, string $level, string $message): void
     {
         $line = '[' . date('Y-m-d H:i:s') . "] $level $message" . PHP_EOL;

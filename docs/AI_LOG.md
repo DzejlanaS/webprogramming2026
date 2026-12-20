@@ -80,3 +80,32 @@ Record of AI tool usage for this project, one section per milestone.
 2. **`composer.lock` would not install on XAMPP.** The first `composer update` ran with the PHP 8.5 installed on this Mac, so Composer picked the newest Symfony 8 packages (needed by swagger-php), which require PHP 8.4. Everything worked locally, but `composer install` from the committed lock file would fail on XAMPP, which ships PHP 8.2, and on many hosting servers. Noticed when reading the installed package versions after the install. Fix: `"config": {"platform": {"php": "8.2.0"}}` was added to `composer.json`, so Composer resolves versions as if PHP 8.2 were installed. The lock file now has Symfony 7.4 packages that work from PHP 8.2 upwards, and the API was tested again.
 
 3. **Breed fields guessed instead of checked.** The AI wrote `BreedFactService` from memory of older versions of TheDogAPI and TheCatAPI: it read the weight from `weight.metric`, expected the dog API to send the life span with the word "years" already in it, and used `bred_for` as a fallback description. The keys were not available yet, so the code could only be tested with failing calls. When the real keys were added, every answer had `"weight_kg": null`. Printing the raw API answers showed that the current APIs have no weight field at all, send the life span as plain numbers (`10-12`) for both dogs and cats, and leave `bred_for` empty. Fix: `weight_kg` was replaced with `breed_group` (for example "Terrier" or "Short-haired"), which is always filled, "years" is added to every life span, the `bred_for` fallback was removed, and the Swagger schema was changed to match. Lesson: an external API must be tested with real answers before the code that reads it is called done.
+
+## Milestone 4
+
+**Tool used:** Claude (the Claude app), used for authentication, middleware, logging, connecting the frontend to the API and testing all of it.
+
+**Parts the AI worked on:**
+- `AuthService` with registration, login, own profile and password change. Login and registration answer with a JWT token (`firebase/php-jwt`), following Reading 07.
+- The middleware classes `AuthMiddleware`, `RoleMiddleware`, `RequestLogMiddleware` and `ErrorMiddleware`, and the route groups that use them (Readings 07 and 08). Customers see only their own orders.
+- The info log and the error log with the user, role, status and duration of each request.
+- `GET /dashboard` with different numbers for admins and customers, and `PUT /orders/{id}/cancel`.
+- Swagger: the `bearerAuth` scheme, the new endpoints and the 401 and 403 answers.
+- New columns in the database: phone and address in `users` (they fill the checkout form) and `icon` in `categories` (shown on the homepage).
+- The frontend: `RestClient`, `Auth`, one service per API resource and one controller per view (Readings 10 and 11), and the admin panel for products, categories, orders with their items, users and messages. The static product file, the mockup tables, the invented reviews and the testimonials were removed.
+- Tests outside the repository: 331 checks of the API and 133 checks that click through the application in a browser.
+- Updating `README.md`, `AGENTS.md`, `CLAUDE.md` and this file.
+
+**Key prompts used:**
+- The Milestone 4 task, given with the project requirements and Readings 06 to 11: analyse what is in the folder, add Milestone 4, keep the code simple because it has to be defended, no comments, and follow the technologies and the way of work from the readings.
+- Answers to the AI's questions: remove the static reviews and make everything that can be dynamic come from the database, change the database where needed, use jQuery, toastr and DataTables like in the readings, split the frontend into services and controllers because the requirements ask for it, and let customers cancel their own pending orders.
+
+**Cases where the AI was wrong or produced poor code:**
+
+1. **"Add Product" would have changed an existing product.** The same form is used for adding and editing, and a hidden field holds the id. The AI opened the empty form with `openForm({})` and expected `form.reset()` to clear everything. `reset()` does not clear a hidden field whose value was set from JavaScript, so after editing product 3 and then clicking Add Product, the form would still send id 3 and overwrite that product. Noticed when the code was read again before the first test. Fix: the empty form is opened with `openForm({ id: "" })`, the same in the category and user forms, and the browser test checks that the id is empty after an edit.
+
+2. **The second "Added to your cart" message did not appear.** The AI turned on the toastr option `preventDuplicates`, because several requests can fail with 401 at the same time and the user should see "Your session has expired" only once. The option also hides a normal message when the previous one had the same text, so adding a second product to the cart showed nothing. Noticed when the browser test added two products in a row and waited for the second message. Fix: the option was removed, and `RestClient` shows the session message only while a token is still saved.
+
+3. **Two mistakes left over from Milestone 1.** The logo used the icon `bi-paw-fill`, which does not exist in Bootstrap Icons, so the place next to the name Petly was empty. It was noticed when the icon names for the categories were checked in the Bootstrap Icons CSS file, and replaced with `bi-bag-heart-fill`. On a phone (390 px wide) the home, product and about pages could be scrolled sideways, because the spacing class `g-5` makes the row wider than the screen. It was noticed when the browser test compared the page width with the screen width, and fixed with `overflow-x: clip` on the page container.
+
+4. **All accounts shared one cart.** The AI saved the cart in `localStorage` under one fixed key. After logging out and logging in with another account in the same browser, the products of the first account were still in the cart. The AI's browser test did not catch it, because it never switched accounts with a full cart. It was noticed when the application was tried by hand with two accounts. Fix: the key now contains the user id (`petly_cart_2`), a visitor has a separate cart, and that cart moves to the account after login. A new browser test switches between two accounts and checks both carts.

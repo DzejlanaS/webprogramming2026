@@ -20,10 +20,10 @@ class CategoryDao extends BaseDao
     public function getAllWithProductCount(): array
     {
         $stmt = $this->connection->query(
-            'SELECT c.id, c.name, c.description, COUNT(p.id) AS product_count
+            'SELECT c.id, c.name, c.description, c.icon, COUNT(p.id) AS product_count
              FROM categories c
              LEFT JOIN products p ON p.category_id = c.id
-             GROUP BY c.id, c.name, c.description
+             GROUP BY c.id, c.name, c.description, c.icon
              ORDER BY c.id'
         );
         return $stmt->fetchAll();
