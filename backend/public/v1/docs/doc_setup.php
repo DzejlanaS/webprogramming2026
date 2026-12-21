@@ -7,6 +7,10 @@ use OpenApi\Attributes as OA;
     version: '1.0'
 )]
 #[OA\Server(url: API_BASE_URL, description: 'This server')]
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
+#[OA\OpenApi(security: [['bearerAuth' => []]])]
+#[OA\Tag(name: 'auth', description: 'Register, login and the own profile')]
+#[OA\Tag(name: 'dashboard', description: 'Numbers for the admin panel and the customer profile')]
 #[OA\Tag(name: 'users', description: 'Customers and shop admins')]
 #[OA\Tag(name: 'categories', description: 'Product categories')]
 #[OA\Tag(name: 'products', description: 'Products of the shop')]
@@ -27,6 +31,69 @@ use OpenApi\Attributes as OA;
     ]
 )]
 #[OA\Schema(
+    schema: 'RegisterInput',
+    required: ['first_name', 'last_name', 'email', 'password'],
+    properties: [
+        new OA\Property(property: 'first_name', type: 'string', maxLength: 50, minLength: 2, example: 'Nermin'),
+        new OA\Property(property: 'last_name', type: 'string', maxLength: 50, minLength: 2, example: 'Delić'),
+        new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 100, example: 'nermin.delic@example.com'),
+        new OA\Property(property: 'password', type: 'string', maxLength: 72, minLength: 8, example: 'Secret123', description: 'At least 8 characters with a letter and a number'),
+    ]
+)]
+#[OA\Schema(
+    schema: 'LoginInput',
+    required: ['email', 'password'],
+    properties: [
+        new OA\Property(property: 'email', type: 'string', format: 'email', example: 'amina.karic@example.com'),
+        new OA\Property(property: 'password', type: 'string', example: 'Customer123!'),
+    ]
+)]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    properties: [
+        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+        new OA\Property(property: 'token', type: 'string', example: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...'),
+    ]
+)]
+#[OA\Schema(
+    schema: 'ProfileInput',
+    properties: [
+        new OA\Property(property: 'first_name', type: 'string', maxLength: 50, minLength: 2, example: 'Amina'),
+        new OA\Property(property: 'last_name', type: 'string', maxLength: 50, minLength: 2, example: 'Karić'),
+        new OA\Property(property: 'email', type: 'string', format: 'email', maxLength: 100, example: 'amina.karic@example.com'),
+        new OA\Property(property: 'phone', type: 'string', nullable: true, example: '+387 61 234 567', description: '6 to 20 digits, spaces and + ( ) -'),
+        new OA\Property(property: 'street', type: 'string', maxLength: 150, nullable: true, example: 'Zmaja od Bosne 12'),
+        new OA\Property(property: 'city', type: 'string', maxLength: 50, nullable: true, example: 'Sarajevo'),
+        new OA\Property(property: 'postal_code', type: 'string', nullable: true, example: '71000', description: '4 to 6 digits'),
+    ]
+)]
+#[OA\Schema(
+    schema: 'PasswordInput',
+    required: ['current_password', 'new_password'],
+    properties: [
+        new OA\Property(property: 'current_password', type: 'string', example: 'Customer123!'),
+        new OA\Property(property: 'new_password', type: 'string', maxLength: 72, minLength: 8, example: 'NewSecret123'),
+    ]
+)]
+#[OA\Schema(
+    schema: 'AdminDashboard',
+    properties: [
+        new OA\Property(property: 'products', type: 'integer', example: 9),
+        new OA\Property(property: 'customers', type: 'integer', example: 2),
+        new OA\Property(property: 'orders', type: 'integer', example: 3),
+        new OA\Property(property: 'pending_orders', type: 'integer', example: 2),
+        new OA\Property(property: 'revenue', type: 'string', example: '32.40', description: 'Sum of all delivered orders in KM'),
+    ]
+)]
+#[OA\Schema(
+    schema: 'CustomerDashboard',
+    properties: [
+        new OA\Property(property: 'orders', type: 'integer', example: 2),
+        new OA\Property(property: 'pending_orders', type: 'integer', example: 1),
+        new OA\Property(property: 'total_spent', type: 'string', example: '32.40', description: 'Sum of the delivered orders of this user in KM'),
+    ]
+)]
+#[OA\Schema(
     schema: 'UserInput',
     required: ['first_name', 'last_name', 'email', 'password'],
     properties: [
@@ -42,6 +109,10 @@ use OpenApi\Attributes as OA;
             description: 'At least 8 characters with a letter and a number. Required when creating, optional when updating.'
         ),
         new OA\Property(property: 'role', type: 'string', enum: ['customer', 'admin'], example: 'customer', description: 'Default customer'),
+        new OA\Property(property: 'phone', type: 'string', nullable: true, example: '+387 61 234 567', description: '6 to 20 digits, spaces and + ( ) -'),
+        new OA\Property(property: 'street', type: 'string', maxLength: 150, nullable: true, example: 'Zmaja od Bosne 12'),
+        new OA\Property(property: 'city', type: 'string', maxLength: 50, nullable: true, example: 'Sarajevo'),
+        new OA\Property(property: 'postal_code', type: 'string', nullable: true, example: '71000', description: '4 to 6 digits'),
     ]
 )]
 #[OA\Schema(
@@ -52,6 +123,10 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'last_name', type: 'string', example: 'Karić'),
         new OA\Property(property: 'email', type: 'string', example: 'amina.karic@example.com'),
         new OA\Property(property: 'role', type: 'string', enum: ['customer', 'admin'], example: 'customer'),
+        new OA\Property(property: 'phone', type: 'string', nullable: true, example: '+387 61 234 567', description: '6 to 20 digits, spaces and + ( ) -'),
+        new OA\Property(property: 'street', type: 'string', maxLength: 150, nullable: true, example: 'Zmaja od Bosne 12'),
+        new OA\Property(property: 'city', type: 'string', maxLength: 50, nullable: true, example: 'Sarajevo'),
+        new OA\Property(property: 'postal_code', type: 'string', nullable: true, example: '71000', description: '4 to 6 digits'),
         new OA\Property(property: 'created_at', type: 'string', example: '2026-10-30 12:00:00'),
     ]
 )]
@@ -61,6 +136,7 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'name', type: 'string', maxLength: 50, minLength: 2, example: 'Beds'),
         new OA\Property(property: 'description', type: 'string', maxLength: 255, nullable: true, example: 'Beds and blankets for dogs and cats'),
+        new OA\Property(property: 'icon', type: 'string', maxLength: 50, example: 'bi-moon-fill', description: 'Name of a Bootstrap icon. Default bi-tag'),
     ]
 )]
 #[OA\Schema(
@@ -111,9 +187,8 @@ use OpenApi\Attributes as OA;
 )]
 #[OA\Schema(
     schema: 'OrderInput',
-    required: ['user_id', 'full_name', 'phone', 'email', 'street', 'city', 'postal_code', 'items'],
+    required: ['full_name', 'phone', 'email', 'street', 'city', 'postal_code', 'items'],
     properties: [
-        new OA\Property(property: 'user_id', type: 'integer', example: 2),
         new OA\Property(property: 'full_name', type: 'string', maxLength: 100, minLength: 2, example: 'Amina Karić'),
         new OA\Property(property: 'phone', type: 'string', example: '+387 61 234 567', description: '6 to 20 digits, spaces and + ( ) -'),
         new OA\Property(property: 'email', type: 'string', format: 'email', example: 'amina.karic@example.com'),
@@ -196,7 +271,6 @@ use OpenApi\Attributes as OA;
     schema: 'ContactInput',
     required: ['name', 'email', 'subject', 'message'],
     properties: [
-        new OA\Property(property: 'user_id', type: 'integer', nullable: true, example: null, description: 'Optional, for messages from a registered user'),
         new OA\Property(property: 'name', type: 'string', maxLength: 100, minLength: 2, example: 'Lejla Begić'),
         new OA\Property(property: 'email', type: 'string', format: 'email', example: 'lejla.begic@example.com'),
         new OA\Property(property: 'subject', type: 'string', maxLength: 150, minLength: 3, example: 'Product question'),
@@ -204,8 +278,15 @@ use OpenApi\Attributes as OA;
     ]
 )]
 #[OA\Schema(
-    schema: 'Contact',
+    schema: 'ContactUpdateInput',
     allOf: [new OA\Schema(ref: '#/components/schemas/ContactInput')],
+    properties: [
+        new OA\Property(property: 'user_id', type: 'integer', nullable: true, example: null, description: 'Optional, for messages from a registered user'),
+    ]
+)]
+#[OA\Schema(
+    schema: 'Contact',
+    allOf: [new OA\Schema(ref: '#/components/schemas/ContactUpdateInput')],
     properties: [
         new OA\Property(property: 'id', type: 'integer', example: 2),
         new OA\Property(property: 'created_at', type: 'string', example: '2026-10-30 12:00:00'),

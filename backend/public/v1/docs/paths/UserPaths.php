@@ -23,6 +23,8 @@ class UserPaths
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/User'))
             ),
             new OA\Response(response: 400, description: 'Unknown role', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
     public function getUsers() {}
@@ -36,6 +38,8 @@ class UserPaths
         ],
         responses: [
             new OA\Response(response: 200, description: 'The user', content: new OA\JsonContent(ref: '#/components/schemas/User')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
@@ -54,6 +58,8 @@ class UserPaths
                 description: 'Orders of the user',
                 content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Order'))
             ),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
@@ -67,6 +73,8 @@ class UserPaths
         responses: [
             new OA\Response(response: 201, description: 'Created user', content: new OA\JsonContent(ref: '#/components/schemas/User')),
             new OA\Response(response: 400, description: 'Invalid data', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 409, description: 'Email already in use', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
@@ -83,8 +91,10 @@ class UserPaths
         responses: [
             new OA\Response(response: 200, description: 'Updated user', content: new OA\JsonContent(ref: '#/components/schemas/User')),
             new OA\Response(response: 400, description: 'Invalid data', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
-            new OA\Response(response: 409, description: 'Email already in use', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 409, description: 'Email already in use or the last admin would lose the role', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
     public function putUser() {}
@@ -98,8 +108,10 @@ class UserPaths
         ],
         responses: [
             new OA\Response(response: 200, description: 'User deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'User not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
-            new OA\Response(response: 409, description: 'The user has orders', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 409, description: 'The user has orders or is the last admin', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
     public function deleteUser() {}

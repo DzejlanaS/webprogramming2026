@@ -6,6 +6,7 @@ class CategoryPaths
     #[OA\Get(
         path: '/categories',
         tags: ['categories'],
+        security: [],
         summary: 'List all categories with the number of products in each',
         responses: [
             new OA\Response(
@@ -20,6 +21,7 @@ class CategoryPaths
     #[OA\Get(
         path: '/categories/{id}',
         tags: ['categories'],
+        security: [],
         summary: 'Get one category',
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer')),
@@ -34,6 +36,7 @@ class CategoryPaths
     #[OA\Get(
         path: '/categories/{id}/products',
         tags: ['categories'],
+        security: [],
         summary: 'List the products of one category',
         parameters: [
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer')),
@@ -57,6 +60,8 @@ class CategoryPaths
         responses: [
             new OA\Response(response: 201, description: 'Created category', content: new OA\JsonContent(ref: '#/components/schemas/Category')),
             new OA\Response(response: 400, description: 'Invalid data', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 409, description: 'Name already in use', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
     )]
@@ -73,6 +78,8 @@ class CategoryPaths
         responses: [
             new OA\Response(response: 200, description: 'Updated category', content: new OA\JsonContent(ref: '#/components/schemas/Category')),
             new OA\Response(response: 400, description: 'Invalid data', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Category not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 409, description: 'Name already in use', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]
@@ -88,6 +95,8 @@ class CategoryPaths
         ],
         responses: [
             new OA\Response(response: 200, description: 'Category deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Only for admins', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Category not found', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 409, description: 'The category still has products', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
         ]

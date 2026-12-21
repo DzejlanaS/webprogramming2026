@@ -5,6 +5,8 @@ require_once __DIR__ . '/../dao/ProductDao.php';
 
 class CategoryService extends BaseService
 {
+    private const DEFAULT_ICON = 'bi-tag';
+
     public function __construct(
         CategoryDao $categoryDao = new CategoryDao(),
         private ProductDao $productDao = new ProductDao(),
@@ -60,9 +62,15 @@ class CategoryService extends BaseService
             throw new DomainException('A category with this name already exists');
         }
 
+        $icon = $this->optionalText($data, 'icon', 'Icon', 50) ?? self::DEFAULT_ICON;
+        if (!preg_match('/^bi-[a-z0-9-]+$/', $icon)) {
+            throw new InvalidArgumentException('Icon must be a Bootstrap icon name like bi-tag');
+        }
+
         return [
             'name'        => $name,
             'description' => $this->optionalText($data, 'description', 'Description', 255),
+            'icon'        => $icon,
         ];
     }
 }

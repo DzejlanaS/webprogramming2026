@@ -1,109 +1,142 @@
 <div class="container py-5">
   <div class="d-flex align-items-center gap-3 mb-4">
-    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:72px;height:72px;background:var(--petly-secondary);color:#fff;font-size:1.5rem;font-weight:700;">AH</div>
+    <div id="profile-initials" class="profile-initials"></div>
     <div>
-      <h1 class="h4 mb-0">Amina Karić</h1>
-      <p class="text-muted small mb-0">amina.karic@example.com · Sarajevo, BiH</p>
+      <h1 id="profile-name" class="h4 mb-0"></h1>
+      <p id="profile-email" class="text-muted small mb-0"></p>
+    </div>
+  </div>
+
+  <div class="stat-strip customer-only py-4 mb-4 border-top border-bottom">
+    <div class="stat-item">
+      <div id="my-orders-count" class="stat-value">-</div>
+      <div class="stat-label">Orders</div>
+    </div>
+    <div class="stat-item">
+      <div id="my-pending-count" class="stat-value">-</div>
+      <div class="stat-label">Pending</div>
+    </div>
+    <div class="stat-item">
+      <div id="my-total-spent" class="stat-value">-</div>
+      <div class="stat-label">Spent on Delivered Orders</div>
     </div>
   </div>
 
   <ul class="nav nav-tabs mb-4" role="tablist">
     <li class="nav-item">
-      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabOrders" type="button">My Orders</button>
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-my-orders" type="button">My Orders</button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAccount" type="button">Account Details</button>
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-account" type="button">Account Details</button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPassword" type="button">Change Password</button>
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-password" type="button">Change Password</button>
     </li>
   </ul>
 
   <div class="tab-content">
-    <div class="tab-pane fade show active" id="tabOrders">
+    <div class="tab-pane fade show active" id="tab-my-orders">
       <div class="table-responsive">
-        <table class="table align-middle">
+        <table id="my-orders-table" class="table align-middle w-100">
           <thead>
-            <tr>
-              <th>Order #</th>
-              <th>Date</th>
-              <th>Items</th>
-              <th>Total</th>
-              <th>Status</th>
-            </tr>
+            <tr><th>Order #</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>PET-104822</td>
-              <td>12/10/2026</td>
-              <td>Premium Dog Food 3kg, Slicker Brush</td>
-              <td>32,40 KM</td>
-              <td><span class="status-pill status-delivered">Delivered</span></td>
-            </tr>
-            <tr>
-              <td>PET-109273</td>
-              <td>03/10/2026</td>
-              <td>Cozy Pet Bed</td>
-              <td>35,00 KM</td>
-              <td><span class="status-pill status-pending">Pending</span></td>
-            </tr>
-          </tbody>
+          <tbody></tbody>
         </table>
       </div>
     </div>
 
-    <div class="tab-pane fade" id="tabAccount">
-      <form class="js-placeholder-form row g-3" style="max-width:560px" novalidate>
+    <div class="tab-pane fade" id="tab-account">
+      <form id="profile-form" class="row g-3" style="max-width:560px" novalidate>
         <div class="col-md-6">
-          <label class="form-label small">Full Name</label>
-          <input type="text" class="form-control" value="Amina Karić" />
+          <label for="profile-first-name" class="form-label small">First Name</label>
+          <input type="text" id="profile-first-name" name="first_name" class="form-control" maxlength="50" pattern=".{2,}" required />
+          <div class="invalid-feedback">At least 2 letters.</div>
         </div>
         <div class="col-md-6">
-          <label class="form-label small">Phone Number</label>
-          <input type="tel" class="form-control" value="+387 61 222 333" />
+          <label for="profile-last-name" class="form-label small">Last Name</label>
+          <input type="text" id="profile-last-name" name="last_name" class="form-control" maxlength="50" pattern=".{2,}" required />
+          <div class="invalid-feedback">At least 2 letters.</div>
         </div>
-        <div class="col-md-12">
-          <label class="form-label small">Email Address</label>
-          <input type="email" class="form-control" value="amina.karic@example.com" />
+        <div class="col-md-6">
+          <label for="profile-email" class="form-label small">Email Address</label>
+          <input type="email" id="profile-email" name="email" class="form-control" maxlength="100" required />
+          <div class="invalid-feedback">Please enter a valid email address.</div>
         </div>
-        <div class="col-md-8">
-          <label class="form-label small">Street Address</label>
-          <input type="text" class="form-control" value="Zmaja od Bosne 12" />
-        </div>
-        <div class="col-md-4">
-          <label class="form-label small">City</label>
-          <input type="text" class="form-control" value="Sarajevo" />
+        <div class="col-md-6">
+          <label for="profile-phone" class="form-label small">Phone Number</label>
+          <input type="tel" id="profile-phone" name="phone" class="form-control" pattern="[0-9+\(\)\s\-]{6,20}" maxlength="20" placeholder="+387 6x xxx xxx" />
+          <div class="invalid-feedback">Please enter a valid phone number.</div>
         </div>
         <div class="col-12">
-          <div class="alert alert-light border small js-placeholder-note d-none">
-            <i class="bi bi-info-circle"></i> Saving will be connected to the backend in Milestone 4.
-          </div>
+          <label for="profile-street" class="form-label small">Street Address</label>
+          <input type="text" id="profile-street" name="street" class="form-control" maxlength="150" />
+        </div>
+        <div class="col-md-8">
+          <label for="profile-city" class="form-label small">City</label>
+          <input type="text" id="profile-city" name="city" class="form-control" maxlength="50" />
+        </div>
+        <div class="col-md-4">
+          <label for="profile-postal-code" class="form-label small">Postal Code</label>
+          <input type="text" id="profile-postal-code" name="postal_code" class="form-control" pattern="[0-9]{4,6}" maxlength="6" inputmode="numeric" />
+          <div class="invalid-feedback">4 to 6 digits.</div>
+        </div>
+        <div class="col-12">
           <button type="submit" class="btn btn-petly-primary mt-2">Save Changes</button>
         </div>
       </form>
     </div>
 
-    <div class="tab-pane fade" id="tabPassword">
-      <form class="js-placeholder-form row g-3" style="max-width:420px" novalidate>
+    <div class="tab-pane fade" id="tab-password">
+      <form id="password-form" class="row g-3" style="max-width:420px" novalidate>
         <div class="col-12">
-          <label class="form-label small">Current Password</label>
-          <input type="password" class="form-control" required />
-        </div>
-        <div class="col-12">
-          <label class="form-label small">New Password</label>
-          <input type="password" class="form-control" required />
-        </div>
-        <div class="col-12">
-          <label class="form-label small">Confirm New Password</label>
-          <input type="password" class="form-control" required />
-        </div>
-        <div class="col-12">
-          <div class="alert alert-light border small js-placeholder-note d-none">
-            <i class="bi bi-info-circle"></i> Password changes will be connected to the backend in Milestone 4.
+          <label for="password-current-password" class="form-label small">Current Password</label>
+          <div class="input-group has-validation">
+            <input type="password" id="password-current-password" name="current_password" class="form-control" autocomplete="current-password" required />
+            <button type="button" class="btn btn-show-password" title="Show or hide password"><i class="bi bi-eye"></i></button>
+            <div class="invalid-feedback">Please enter your current password.</div>
           </div>
+        </div>
+        <div class="col-12">
+          <label for="password-new-password" class="form-label small">New Password</label>
+          <div class="input-group has-validation">
+            <input type="password" id="password-new-password" name="new_password" class="form-control" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,72}" autocomplete="new-password" required />
+            <button type="button" class="btn btn-show-password" title="Show or hide password"><i class="bi bi-eye"></i></button>
+            <div class="invalid-feedback">At least 8 characters with a letter and a number.</div>
+          </div>
+        </div>
+        <div class="col-12">
+          <label for="password-confirm-password" class="form-label small">Confirm New Password</label>
+          <div class="input-group has-validation">
+            <input type="password" id="password-confirm-password" name="confirm_password" class="form-control" autocomplete="new-password" required />
+            <button type="button" class="btn btn-show-password" title="Show or hide password"><i class="bi bi-eye"></i></button>
+            <div class="invalid-feedback">Please repeat the new password.</div>
+          </div>
+        </div>
+        <div class="col-12">
           <button type="submit" class="btn btn-petly-primary mt-2">Update Password</button>
         </div>
       </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="my-order-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-petly">
+      <div class="modal-header">
+        <h5 id="my-order-title" class="modal-title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted"><i class="bi bi-geo-alt"></i> <span id="my-order-address"></span></p>
+        <div id="my-order-items"></div>
+        <hr />
+        <div class="d-flex justify-content-between fw-bold">
+          <span>Total (cash on delivery)</span>
+          <span id="my-order-total"></span>
+        </div>
+      </div>
     </div>
   </div>
 </div>

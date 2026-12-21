@@ -1,23 +1,28 @@
-<div class="container py-5">
+<div id="order-confirmation" class="container py-5 d-none">
   <div class="row justify-content-center">
     <div class="col-lg-7 text-center mb-4">
       <div class="fs-1 text-petly-secondary mb-2"><i class="bi bi-check-circle-fill"></i></div>
-      <h1 class="h3 mb-2">Thank you, <span id="orderCustomerName">there</span>!</h1>
+      <h1 class="h3 mb-2">Thank you, <span id="order-customer"></span>!</h1>
       <p class="text-muted mb-0">
-        Your order <strong>#<span id="orderNumber">-</span></strong> has been received.
+        Your order <strong><span id="order-number"></span></strong> has been received.
       </p>
     </div>
 
     <div class="col-lg-7">
       <div class="card card-petly p-4 mb-4">
         <h2 class="h6 mb-2">Delivery Details</h2>
-        <p class="small mb-1"><i class="bi bi-geo-alt"></i> <span id="orderAddress">-</span></p>
-        <p class="small mb-0"><i class="bi bi-telephone"></i> We'll call <span id="orderPhone">-</span> to confirm before dispatch.</p>
+        <p class="small mb-1"><i class="bi bi-geo-alt"></i> <span id="order-address"></span></p>
+        <p class="small mb-0"><i class="bi bi-telephone"></i> We'll call <span id="order-phone"></span> to confirm before dispatch.</p>
       </div>
 
       <div class="card card-petly p-4 mb-4">
         <h2 class="h6 mb-3">Order Summary</h2>
-        <div id="orderSummaryBox"></div>
+        <div id="order-items"></div>
+        <hr />
+        <div class="d-flex justify-content-between fw-bold">
+          <span>Total (cash on delivery)</span>
+          <span id="order-total"></span>
+        </div>
       </div>
 
       <p class="small text-muted text-center">

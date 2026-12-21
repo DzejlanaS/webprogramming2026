@@ -3,68 +3,56 @@
 
   <div class="row g-5">
     <div class="col-lg-7">
-      <form id="checkoutForm" novalidate>
+      <form id="checkout-form" novalidate>
         <h2 class="h6 mb-3">Shipping Details</h2>
 
         <div class="row g-3 mb-3">
           <div class="col-md-6">
-            <label class="form-label small">Full Name</label>
-            <input type="text" name="fullName" class="form-control" required />
+            <label for="checkout-full-name" class="form-label small">Full Name</label>
+            <input type="text" id="checkout-full-name" name="full_name" class="form-control" maxlength="100" pattern=".{2,}" required />
             <div class="invalid-feedback">Please enter your full name.</div>
           </div>
           <div class="col-md-6">
-            <label class="form-label small">Phone Number</label>
-            <input type="tel" name="phone" class="form-control" placeholder="+387 6x xxx xxx" required />
+            <label for="checkout-phone" class="form-label small">Phone Number</label>
+            <input type="tel" id="checkout-phone" name="phone" class="form-control" pattern="[0-9+\(\)\s\-]{6,20}" maxlength="20" placeholder="+387 6x xxx xxx" required />
             <div class="invalid-feedback">Please enter a valid phone number.</div>
           </div>
         </div>
 
         <div class="mb-3">
-          <label class="form-label small">Email Address</label>
-          <input type="email" name="email" class="form-control" required />
+          <label for="checkout-email" class="form-label small">Email Address</label>
+          <input type="email" id="checkout-email" name="email" class="form-control" maxlength="100" required />
           <div class="invalid-feedback">Please enter a valid email address.</div>
         </div>
 
         <div class="mb-3">
-          <label class="form-label small">Street Address</label>
-          <input type="text" name="street" class="form-control" placeholder="Street and house number" required />
-          <div class="invalid-feedback">Please enter your street address.</div>
+          <label for="checkout-street" class="form-label small">Street Address</label>
+          <input type="text" id="checkout-street" name="street" class="form-control" maxlength="150" pattern=".{3,}" placeholder="Street and house number" required />
+          <div class="invalid-feedback">Please enter the street address.</div>
         </div>
 
         <div class="row g-3 mb-3">
           <div class="col-md-8">
-            <label class="form-label small">City</label>
-            <select name="city" class="form-select" required>
-              <option value="" selected disabled>Select a city…</option>
-              <option>Sarajevo</option>
-              <option>Banja Luka</option>
-              <option>Tuzla</option>
-              <option>Zenica</option>
-              <option>Mostar</option>
-              <option>Bihać</option>
-              <option>Brčko</option>
-              <option>Prijedor</option>
-              <option>Trebinje</option>
-              <option>Other</option>
-            </select>
-            <div class="invalid-feedback">Please select your city.</div>
+            <label for="checkout-city" class="form-label small">City</label>
+            <input type="text" id="checkout-city" name="city" class="form-control" maxlength="50" pattern=".{2,}" required />
+            <div class="invalid-feedback">Please enter the city.</div>
           </div>
           <div class="col-md-4">
-            <label class="form-label small">Postal Code</label>
-            <input type="text" name="postcode" class="form-control" inputmode="numeric" required />
-            <div class="invalid-feedback">Please enter a valid postal code.</div>
+            <label for="checkout-postal-code" class="form-label small">Postal Code</label>
+            <input type="text" id="checkout-postal-code" name="postal_code" class="form-control" pattern="[0-9]{4,6}" maxlength="6" inputmode="numeric" required />
+            <div class="invalid-feedback">4 to 6 digits.</div>
           </div>
         </div>
 
         <div class="mb-3">
-          <label class="form-label small">Country</label>
-          <input type="text" class="form-control" value="Bosnia and Herzegovina" disabled />
+          <label for="checkout-country" class="form-label small">Country</label>
+          <input type="text" id="checkout-country" class="form-control" value="Bosnia and Herzegovina" disabled />
           <div class="form-text">We currently deliver only within Bosnia and Herzegovina.</div>
         </div>
 
         <div class="mb-4">
-          <label class="form-label small">Order Notes (optional)</label>
-          <textarea name="notes" class="form-control" rows="2" placeholder="e.g. preferred delivery time"></textarea>
+          <label for="checkout-notes" class="form-label small">Order Notes (optional)</label>
+          <textarea id="checkout-notes" name="notes" maxlength="255" class="form-control" rows="2" placeholder="e.g. preferred delivery time"></textarea>
         </div>
 
         <div class="card card-petly bg-petly-soft border-0 p-3 mb-4">
@@ -78,7 +66,7 @@
           </div>
         </div>
 
-        <button type="submit" class="btn btn-petly-primary btn-lg w-100">
+        <button type="submit" id="btn-place-order" class="btn btn-petly-primary btn-lg w-100">
           Place Order
         </button>
       </form>
@@ -87,11 +75,11 @@
     <div class="col-lg-5">
       <div class="card card-petly p-4">
         <h2 class="h6 mb-3">Order Summary</h2>
-        <div id="checkoutItems" class="mb-3"></div>
+        <div id="checkout-items" class="mb-3"></div>
         <hr />
         <div class="d-flex justify-content-between fw-bold">
           <span>Total</span>
-          <span id="checkoutTotal">0,00 KM</span>
+          <span id="checkout-total">0,00 KM</span>
         </div>
       </div>
     </div>

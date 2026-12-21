@@ -3,149 +3,172 @@
 
   <div class="row g-3 mb-4">
     <div class="col-sm-6 col-lg-3">
-      <div class="card card-petly stat-card p-3">
+      <div class="card card-petly p-3">
         <div class="text-muted small">Total Products</div>
-        <div class="h4 mb-0 text-petly-primary">9</div>
+        <div id="total-products" class="h4 mb-0 text-petly-primary">-</div>
       </div>
     </div>
     <div class="col-sm-6 col-lg-3">
-      <div class="card card-petly stat-card p-3">
+      <div class="card card-petly p-3">
         <div class="text-muted small">Total Orders</div>
-        <div class="h4 mb-0 text-petly-primary">128</div>
+        <div id="total-orders" class="h4 mb-0 text-petly-primary">-</div>
       </div>
     </div>
     <div class="col-sm-6 col-lg-3">
-      <div class="card card-petly stat-card p-3">
+      <div class="card card-petly p-3">
         <div class="text-muted small">Total Customers</div>
-        <div class="h4 mb-0 text-petly-primary">342</div>
+        <div id="total-customers" class="h4 mb-0 text-petly-primary">-</div>
       </div>
     </div>
     <div class="col-sm-6 col-lg-3">
-      <div class="card card-petly stat-card p-3">
-        <div class="text-muted small">Revenue</div>
-        <div class="h4 mb-0 text-petly-primary">12.480 KM</div>
+      <div class="card card-petly p-3">
+        <div class="text-muted small">Revenue (Delivered Orders)</div>
+        <div id="total-revenue" class="h4 mb-0 text-petly-primary">-</div>
       </div>
     </div>
   </div>
 
   <ul class="nav nav-tabs mb-4" role="tablist">
     <li class="nav-item">
-      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabProducts" type="button">Products</button>
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-products" type="button">Products</button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabCategories" type="button">Categories</button>
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-categories" type="button">Categories</button>
     </li>
     <li class="nav-item">
-      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabOrdersAdmin" type="button">Orders</button>
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-orders" type="button">Orders</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-users" type="button">Users</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-messages" type="button">Messages</button>
     </li>
   </ul>
 
   <div class="tab-content">
-    <div class="tab-pane fade show active" id="tabProducts">
-      <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="tab-pane fade show active" id="tab-products">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="small text-muted">
           <i class="bi bi-star-fill text-petly-primary"></i>
           Pick up to 4 products to feature on the homepage -
-          <span id="featuredCount" class="fw-bold">0/4 featured</span>
+          <span class="fw-bold"><span id="featured-count">0</span> featured</span>
         </div>
-        <button class="btn btn-petly-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
-          <i class="bi bi-plus-lg"></i> Add Product
-        </button>
+        <button id="btn-add-product" class="btn btn-petly-primary" type="button"><i class="bi bi-plus-lg"></i> Add Product</button>
       </div>
       <div class="table-responsive">
-        <table class="table align-middle">
+        <table id="products-table" class="table align-middle w-100">
           <thead>
-            <tr><th class="text-center">Featured</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>
+            <tr><th>Featured</th><th>Name</th><th>Category</th><th>For</th><th>Price</th><th>Stock</th><th></th></tr>
           </thead>
-          <tbody>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="1" title="Feature on homepage"></td><td>Premium Dog Food 3kg</td><td>Food</td><td>24,90 KM</td><td>24</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="2" title="Feature on homepage"></td><td>Tasty Cat Food 2kg</td><td>Food</td><td>19,90 KM</td><td>31</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="3" title="Feature on homepage"></td><td>Squeaky Bone Toy</td><td>Toys</td><td>6,50 KM</td><td>58</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="4" title="Feature on homepage"></td><td>Feather Teaser Wand</td><td>Toys</td><td>8,00 KM</td><td>40</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="5" title="Feature on homepage"></td><td>Adjustable Leash</td><td>Accessories</td><td>12,00 KM</td><td>22</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="6" title="Feature on homepage"></td><td>Cozy Pet Bed</td><td>Accessories</td><td>35,00 KM</td><td>15</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="7" title="Feature on homepage"></td><td>Oatmeal Shampoo</td><td>Grooming</td><td>9,90 KM</td><td>27</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="8" title="Feature on homepage"></td><td>Slicker Brush</td><td>Grooming</td><td>7,50 KM</td><td>33</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td class="text-center"><input type="checkbox" class="form-check-input js-featured-toggle" data-id="9" title="Feature on homepage"></td><td>Multivitamin Chews</td><td>Health</td><td>15,00 KM</td><td>19</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-          </tbody>
+          <tbody></tbody>
         </table>
       </div>
     </div>
 
-    <div class="tab-pane fade" id="tabCategories">
+    <div class="tab-pane fade" id="tab-categories">
       <div class="d-flex justify-content-end mb-3">
-        <button class="btn btn-petly-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
-          <i class="bi bi-plus-lg"></i> Add Category
-        </button>
+        <button id="btn-add-category" class="btn btn-petly-primary" type="button"><i class="bi bi-plus-lg"></i> Add Category</button>
       </div>
       <div class="table-responsive">
-        <table class="table align-middle">
+        <table id="categories-table" class="table align-middle w-100">
           <thead>
-            <tr><th>Category</th><th># Products</th><th></th></tr>
+            <tr><th>Icon</th><th>Category</th><th>Description</th><th># Products</th><th></th></tr>
           </thead>
-          <tbody>
-            <tr><td>Food</td><td>2</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td>Toys</td><td>2</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td>Accessories</td><td>2</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td>Grooming</td><td>2</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td>Health</td><td>1</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button> <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></td></tr>
-          </tbody>
+          <tbody></tbody>
         </table>
       </div>
     </div>
 
-    <div class="tab-pane fade" id="tabOrdersAdmin">
+    <div class="tab-pane fade" id="tab-orders">
       <div class="table-responsive">
-        <table class="table align-middle">
+        <table id="orders-table" class="table align-middle w-100">
           <thead>
             <tr><th>Order #</th><th>Customer</th><th>City</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr>
           </thead>
-          <tbody>
-            <tr><td>PET-104822</td><td>Amina Karić</td><td>Sarajevo</td><td>32,40 KM</td><td><span class="status-pill status-delivered">Delivered</span></td><td>12/10/2026</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary">View</button></td></tr>
-            <tr><td>PET-109273</td><td>Amina Karić</td><td>Sarajevo</td><td>35,00 KM</td><td><span class="status-pill status-pending">Pending</span></td><td>03/10/2026</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary">View</button></td></tr>
-            <tr><td>PET-117745</td><td>Emir Kovač</td><td>Mostar</td><td>19,90 KM</td><td><span class="status-pill status-pending">Pending</span></td><td>18/10/2026</td><td class="text-end"><button class="btn btn-sm btn-outline-secondary">View</button></td></tr>
-          </tbody>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-users">
+      <div class="d-flex justify-content-end mb-3">
+        <button id="btn-add-user" class="btn btn-petly-primary" type="button"><i class="bi bi-plus-lg"></i> Add User</button>
+      </div>
+      <div class="table-responsive">
+        <table id="users-table" class="table align-middle w-100">
+          <thead>
+            <tr><th>First Name</th><th>Last Name</th><th>Email</th><th>Role</th><th>City</th><th>Registered</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-pane fade" id="tab-messages">
+      <div class="table-responsive">
+        <table id="contacts-table" class="table align-middle w-100">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
         </table>
       </div>
     </div>
   </div>
 </div>
 
-<div class="modal fade" id="addProductModal" tabindex="-1">
+<div class="modal fade" id="product-modal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content rounded-petly">
-      <form class="js-placeholder-form">
+      <form id="product-form" novalidate>
         <div class="modal-header">
-          <h5 class="modal-title">Add Product</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <h5 id="product-modal-title" class="modal-title"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
+          <input type="hidden" name="id" />
           <div class="mb-3">
-            <label class="form-label small">Name</label>
-            <input type="text" class="form-control" required />
-          </div>
-          <div class="mb-3">
-            <label class="form-label small">Category</label>
-            <select class="form-select">
-              <option>Food</option><option>Toys</option><option>Accessories</option><option>Grooming</option><option>Health</option>
-            </select>
+            <label for="product-name" class="form-label small">Name</label>
+            <input type="text" id="product-name" name="name" class="form-control" maxlength="100" pattern=".{2,}" required />
+            <div class="invalid-feedback">At least 2 characters.</div>
           </div>
           <div class="row g-3 mb-3">
             <div class="col-6">
-              <label class="form-label small">Price (KM)</label>
-              <input type="number" step="0.01" class="form-control" required />
+              <label for="product-category" class="form-label small">Category</label>
+              <select id="product-category" name="category_id" class="form-select" required></select>
             </div>
             <div class="col-6">
-              <label class="form-label small">Stock</label>
-              <input type="number" class="form-control" required />
+              <label for="product-pet-type" class="form-label small">For</label>
+              <select id="product-pet-type" name="pet_type" class="form-select">
+                <option value="both">Dogs and cats</option>
+                <option value="dog">Dogs</option>
+                <option value="cat">Cats</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="product-price" class="form-label small">Price (KM)</label>
+              <input type="number" id="product-price" name="price" class="form-control" min="0.01" max="99999.99" step="0.01" required />
+              <div class="invalid-feedback">Greater than 0, at most 2 decimals.</div>
+            </div>
+            <div class="col-6">
+              <label for="product-stock-quantity" class="form-label small">Stock</label>
+              <input type="number" id="product-stock-quantity" name="stock_quantity" class="form-control" min="0" max="100000" step="1" required />
+              <div class="invalid-feedback">A whole number from 0.</div>
             </div>
           </div>
-          <div class="mb-2">
-            <label class="form-label small">Description</label>
-            <textarea class="form-control" rows="2"></textarea>
+          <div class="mb-3">
+            <label for="product-image-url" class="form-label small">Image URL</label>
+            <input type="url" id="product-image-url" name="image_url" class="form-control" maxlength="255" placeholder="https://" />
+            <div class="invalid-feedback">Please enter a valid address.</div>
           </div>
-          <div class="alert alert-light border small js-placeholder-note d-none mb-0">
-            <i class="bi bi-info-circle"></i> Saving will be connected to the backend (POST /products) in Milestone 3.
+          <div class="mb-3">
+            <label for="product-description" class="form-label small">Description</label>
+            <textarea id="product-description" name="description" class="form-control" rows="3" maxlength="2000"></textarea>
+          </div>
+          <div class="form-check">
+            <input type="checkbox" id="product-featured" class="form-check-input" />
+            <label for="product-featured" class="form-check-label small">Feature on the homepage</label>
           </div>
         </div>
         <div class="modal-footer">
@@ -157,24 +180,253 @@
   </div>
 </div>
 
-<div class="modal fade" id="addCategoryModal" tabindex="-1">
+<div class="modal fade" id="category-modal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content rounded-petly">
-      <form class="js-placeholder-form">
+      <form id="category-form" novalidate>
         <div class="modal-header">
-          <h5 class="modal-title">Add Category</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <h5 id="category-modal-title" class="modal-title"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <label class="form-label small">Category Name</label>
-          <input type="text" class="form-control" required />
-          <div class="alert alert-light border small js-placeholder-note d-none mt-3 mb-0">
-            <i class="bi bi-info-circle"></i> Saving will be connected to the backend (POST /categories) in Milestone 3.
+          <input type="hidden" name="id" />
+          <div class="mb-3">
+            <label for="category-name" class="form-label small">Category Name</label>
+            <input type="text" id="category-name" name="name" class="form-control" maxlength="50" pattern=".{2,}" required />
+            <div class="invalid-feedback">At least 2 characters.</div>
+          </div>
+          <div class="mb-3">
+            <label for="category-description" class="form-label small">Description</label>
+            <input type="text" id="category-description" name="description" class="form-control" maxlength="255" />
+          </div>
+          <div>
+            <label for="category-icon" class="form-label small">Icon</label>
+            <select id="category-icon" name="icon" class="form-select">
+              <option value="bi-tag">Tag</option>
+              <option value="bi-basket2-fill">Basket</option>
+              <option value="bi-puzzle">Puzzle</option>
+              <option value="bi-bag-fill">Bag</option>
+              <option value="bi-droplet-fill">Drop</option>
+              <option value="bi-heart-pulse-fill">Heart</option>
+              <option value="bi-house-heart-fill">House</option>
+              <option value="bi-moon-fill">Moon</option>
+              <option value="bi-scissors">Scissors</option>
+              <option value="bi-gift-fill">Gift</option>
+            </select>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-petly-outline" data-bs-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-petly-primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="order-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-petly">
+      <div class="modal-header">
+        <h5 id="order-modal-title" class="modal-title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <h6>Items</h6>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr>
+            </thead>
+            <tbody id="order-items"></tbody>
+          </table>
+        </div>
+        <p class="text-end fw-bold">Total: <span id="order-total"></span></p>
+
+        <form id="order-item-form" class="row g-2 align-items-end mb-4">
+          <div class="col-7">
+            <label for="order-item-product" class="form-label small">Add Product</label>
+            <select id="order-item-product" name="product_id" class="form-select"></select>
+          </div>
+          <div class="col-2">
+            <label for="order-item-quantity" class="form-label small">Qty</label>
+            <input type="number" id="order-item-quantity" name="quantity" class="form-control" value="1" min="1" required />
+          </div>
+          <div class="col-3">
+            <button type="submit" class="btn btn-petly-secondary w-100">Add</button>
+          </div>
+        </form>
+
+        <h6>Status and Delivery</h6>
+        <form id="order-form" novalidate>
+          <fieldset id="order-fields">
+            <div class="mb-3">
+              <label for="order-status" class="form-label small">Status</label>
+              <select id="order-status" name="status" class="form-select">
+                <option value="pending">Pending</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="order-full-name" class="form-label small">Full Name</label>
+                <input type="text" id="order-full-name" name="full_name" class="form-control" maxlength="100" pattern=".{2,}" required />
+                <div class="invalid-feedback">Please enter the full name.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="order-phone" class="form-label small">Phone Number</label>
+                <input type="tel" id="order-phone" name="phone" class="form-control" pattern="[0-9+\(\)\s\-]{6,20}" maxlength="20" placeholder="+387 6x xxx xxx" required />
+                <div class="invalid-feedback">Please enter a valid phone number.</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="order-email" class="form-label small">Email Address</label>
+              <input type="email" id="order-email" name="email" class="form-control" maxlength="100" required />
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="order-street" class="form-label small">Street Address</label>
+              <input type="text" id="order-street" name="street" class="form-control" maxlength="150" pattern=".{3,}" placeholder="Street and house number" required />
+              <div class="invalid-feedback">Please enter the street address.</div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-8">
+                <label for="order-city" class="form-label small">City</label>
+                <input type="text" id="order-city" name="city" class="form-control" maxlength="50" pattern=".{2,}" required />
+                <div class="invalid-feedback">Please enter the city.</div>
+              </div>
+              <div class="col-md-4">
+                <label for="order-postal-code" class="form-label small">Postal Code</label>
+                <input type="text" id="order-postal-code" name="postal_code" class="form-control" pattern="[0-9]{4,6}" maxlength="6" inputmode="numeric" required />
+                <div class="invalid-feedback">4 to 6 digits.</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="order-notes" class="form-label small">Notes</label>
+              <textarea id="order-notes" name="notes" class="form-control" rows="2" maxlength="255"></textarea>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-petly-outline" data-bs-dismiss="modal">Close</button>
+        <button type="submit" form="order-form" id="btn-save-order" class="btn btn-petly-primary">Save Order</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="user-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-petly">
+      <form id="user-form" novalidate>
+        <div class="modal-header">
+          <h5 id="user-modal-title" class="modal-title"></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" />
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="user-first-name" class="form-label small">First Name</label>
+              <input type="text" id="user-first-name" name="first_name" class="form-control" maxlength="50" pattern=".{2,}" required />
+              <div class="invalid-feedback">At least 2 letters.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="user-last-name" class="form-label small">Last Name</label>
+              <input type="text" id="user-last-name" name="last_name" class="form-control" maxlength="50" pattern=".{2,}" required />
+              <div class="invalid-feedback">At least 2 letters.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="user-email" class="form-label small">Email Address</label>
+              <input type="email" id="user-email" name="email" class="form-control" maxlength="100" required />
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="user-role" class="form-label small">Role</label>
+              <select id="user-role" name="role" class="form-select">
+                <option value="customer">Customer</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="user-password" class="form-label small">Password</label>
+              <div class="input-group has-validation">
+                <input type="password" id="user-password" name="password" class="form-control" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,72}" autocomplete="new-password" />
+                <button type="button" class="btn btn-show-password" title="Show or hide password"><i class="bi bi-eye"></i></button>
+                <div class="invalid-feedback">At least 8 characters with a letter and a number.</div>
+              </div>
+              <div id="user-password-hint" class="form-text">Leave empty to keep the current password.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="user-phone" class="form-label small">Phone Number</label>
+              <input type="tel" id="user-phone" name="phone" class="form-control" pattern="[0-9+\(\)\s\-]{6,20}" maxlength="20" placeholder="+387 6x xxx xxx" />
+              <div class="invalid-feedback">Please enter a valid phone number.</div>
+            </div>
+            <div class="col-12">
+              <label for="user-street" class="form-label small">Street Address</label>
+              <input type="text" id="user-street" name="street" class="form-control" maxlength="150" />
+            </div>
+            <div class="col-md-8">
+              <label for="user-city" class="form-label small">City</label>
+              <input type="text" id="user-city" name="city" class="form-control" maxlength="50" />
+            </div>
+            <div class="col-md-4">
+              <label for="user-postal-code" class="form-label small">Postal Code</label>
+              <input type="text" id="user-postal-code" name="postal_code" class="form-control" pattern="[0-9]{4,6}" maxlength="6" inputmode="numeric" />
+              <div class="invalid-feedback">4 to 6 digits.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-petly-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-petly-primary">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="message-modal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-petly">
+      <form id="message-form" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Message</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id" />
+          <div class="mb-3">
+            <label for="message-name" class="form-label small">Full Name</label>
+            <input type="text" id="message-name" name="name" class="form-control" maxlength="100" pattern=".{2,}" required />
+            <div class="invalid-feedback">Please enter the full name.</div>
+          </div>
+          <div class="mb-3">
+            <label for="message-email" class="form-label small">Email Address</label>
+            <input type="email" id="message-email" name="email" class="form-control" maxlength="100" required />
+            <div class="invalid-feedback">Please enter a valid email address.</div>
+          </div>
+          <div class="mb-3">
+            <label for="message-subject" class="form-label small">Subject</label>
+            <input type="text" id="message-subject" name="subject" class="form-control" maxlength="150" pattern=".{3,}" required />
+            <div class="invalid-feedback">At least 3 characters.</div>
+          </div>
+          <div class="mb-3">
+            <label for="message-message" class="form-label small">Message</label>
+            <textarea id="message-message" name="message" class="form-control" rows="4" minlength="10" maxlength="2000" required></textarea>
+            <div class="invalid-feedback">At least 10 characters.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-petly-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-petly-primary">Save Message</button>
         </div>
       </form>
     </div>

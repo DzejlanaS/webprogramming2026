@@ -62,6 +62,22 @@ class BaseService
         return $email;
     }
 
+    protected function validatePhone(string $phone): string
+    {
+        if (!preg_match('/^[0-9+()\s-]{6,20}$/', $phone)) {
+            throw new InvalidArgumentException('Phone must have 6 to 20 digits, spaces and + ( ) -');
+        }
+        return $phone;
+    }
+
+    protected function validatePostalCode(string $postalCode): string
+    {
+        if (!preg_match('/^[0-9]{4,6}$/', $postalCode)) {
+            throw new InvalidArgumentException('Postal code must have 4 to 6 digits');
+        }
+        return $postalCode;
+    }
+
     protected function toInt(mixed $value): ?int
     {
         if (is_int($value)) {
